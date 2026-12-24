@@ -1,0 +1,52 @@
+// =============================================================================
+// Appointment no-shows - DAX measures
+// Model: FactAppointments (grain: appointment), DimPatient, DimDate,
+// DimNeighbourhood, DimLeadTime. All rate measures filter to valid appointments.
+// =============================================================================
+
+Appointments =
+CALCULATE ( COUNTROWS ( FactAppointments ), FactAppointments[IsValidAppointment] = 1 )
+
+No Shows =
+CALCULATE ( COUNTROWS ( FactAppointments ), FactAppointments[IsValidAppointment] = 1, FactAppointments[NoShow] = 1 )
+
+No Show Rate = DIVIDE ( [No Shows], [Appointments] )
+
+// Same-day appointments are a different clinical product, not just a shorter wait.
+Same Day Rate =
+CALCULATE ( [No Show Rate], DimLeadTime[LeadTimeBand] = "Same day" )
+
+Month Ahead Rate =
+CALCULATE ( [No Show Rate], DimLeadTime[LeadTimeBand] = "31+ days" )
+
+// ---- Reminders ------------------------------------------------------------
+// Never report these two without the lead-time band on the visual: the pooled
+// comparison is confounded and reverses sign inside the bands.
+No Show Rate With SMS =
+CALCULATE ( [No Show Rate], FactAppointments[SmsReceived] = 1 )
+
+No Show Rate Without SMS =
+CALCULATE ( [No Show Rate], FactAppointments[SmsReceived] = 0 )
+
+SMS Uplift (pp) = ( [No Show Rate With SMS] - [No Show Rate Without SMS] ) * 100
+
+// ---- Patients and register ------------------------------------------------
+Patients = DISTINCTCOUNT ( DimPatient[PatientId] )
+
+Appointments per Patient = DIVIDE ( [Appointments], [Patients] )
+
+Patients With More Than One Appointment =
+COUNTROWS ( FILTER ( VALUES ( DimPatient[PatientId] ), [Appointments] > 1 ) )
+
+Invalid Rows =
+CALCULATE ( COUNTROWS ( FactAppointments ), FactAppointments[IsValidAppointment] = 0 )
+
+Invalid Row Share = DIVIDE ( [Invalid Rows], COUNTROWS ( FactAppointments ) )
+
+// ---- Capacity -------------------------------------------------------------
+// Scenario multiplier comes from a what-if parameter (0%, 5%, 10%, 20%).
+Slots Recovered =
+[No Shows] * SELECTEDVALUE ( 'Reduction'[Share], 0.1 )
+
+// ---- Formatting -----------------------------------------------------------
+// Rates: percentage, 2 decimals. Counts: whole number, thousands separator.

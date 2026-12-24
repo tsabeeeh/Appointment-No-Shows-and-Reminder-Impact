@@ -1,0 +1,7 @@
+comparison,band_order,appointments,no_show_with_sms_pct,no_show_without_sms_pct
+All appointments,0,110516,27.5800,16.6900
+Same day,1,38561,,4.6500
+1-7 days,2,32183,23.7600,24.3600
+8-14 days,3,12025,28.1100,33.7600
+15-30 days,4,17370,29.8000,36.8700
+31+ days,5,10377,30.2000,37.5100

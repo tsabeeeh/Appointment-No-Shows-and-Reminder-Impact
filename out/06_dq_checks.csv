@@ -1,0 +1,12 @@
+check_id,check_name,dimension,expected,actual,status
+1,Rows in source extract,Completeness,"110,527",110527,PASS
+2,Duplicate appointment ids,Uniqueness,0,0,PASS
+3,Appointments where the appointment date precedes the booking date,Validity,0,5,PASS
+4,Negative patient ages,Validity,"reported, flagged as Invalid age",1,WARN
+5,Patient ages above 110,Validity,"reported, flagged as Invalid age",5,WARN
+6,Appointments outside the extract window,Completeness,0,0,PASS
+7,Patients with more than one appointment,Consistency,reported,24379,WARN
+8,FactAppointments rows vs staged appointments,Reconciliation,110527,110527,PASS
+9,Appointments with no patient dimension row,Referential integrity,0,0,PASS
+10,"No-show flag not in {0,1}",Validity,0,0,PASS
+11,Rows flagged invalid (no usable appointment date or impossible age),Validity,"reported, excluded from rate measures",11,WARN

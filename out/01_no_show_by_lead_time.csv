@@ -1,0 +1,6 @@
+LeadTimeBand,BandOrder,appointments,no_shows,no_show_rate_pct
+Same day,1,38561,1792.0000,4.6500
+1-7 days,2,32183,7770.0000,24.1400
+8-14 days,3,12025,3664.0000,30.4700
+15-30 days,4,17370,5661.0000,32.5900
+31+ days,5,10377,3424.0000,33.0000
